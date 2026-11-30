@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e22">
+<title>Calendario de Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #0f2e22;
+    --verde-2: #174433;
+    --rojo: #b8282f;
+    --rojo-2: #96202a;
+    --granate: #3b0a12;
+    --granate-2: #6e1622;
+    --crema: #f7eedc;
+    --crema-2: #e9d9b8;
+    --dorado: #e0b552;
+    --dorado-2: #b5852c;
+    --tinta: #2a070d;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.3, .7, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--crema);
+    background: var(--verde);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Pantallas ---------- */
+  .pantalla {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .pantalla[hidden] { display: none; }
+
+  /* ---------- Intro ---------- */
+  #intro {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
+    background-color: var(--verde);
+    background-image:
+      radial-gradient(rgba(247, 238, 220, .09) 1.2px, transparent 1.6px),
+      radial-gradient(ellipse at 50% 0%, rgba(23, 68, 51, .9), transparent 70%);
+    background-size: 18px 18px, 100% 100%;
+  }
+  #intro.saliendo { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  .intro-contenido {
+    width: 100%; max-width: 380px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 14px;
+  }
+  .intro-kicker {
+    margin: 0;
+    font-size: .78rem; letter-spacing: .32em; text-transform: uppercase;
+    color: var(--dorado);
+  }
+  .intro-titulo {
+    margin: 0 0 18px;
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(2.2rem, 10vw, 3.1rem); line-height: 1.08;
+    color: var(--crema);
+  }
+  .buzon {
+    position: relative;
+    width: 100%; max-width: 300px;
+    padding: 64px 24px 28px;
+    border-radius: 150px 150px 18px 18px;
+    background: linear-gradient(160deg, #c9333b 0%, var(--rojo) 45%, var(--rojo-2) 100%);
+    box-shadow:
+      inset 0 0 0 6px rgba(255, 255, 255, .06),
+      inset 0 -10px 24px rgba(0, 0, 0, .18),
+      0 24px 50px rgba(0, 0, 0, .45);
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    animation: flotar 6s ease-in-out infinite;
+  }
+  .buzon::before { /* ranura del buzón */
+    content: ""; position: absolute; top: 34px; left: 50%;
+    width: 46%; height: 9px; transform: translateX(-50%);
+    border-radius: 9px; background: rgba(42, 7, 13, .7);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .18);
+  }
+  .buzon-bandera {
+    position: absolute; right: -16px; top: 92px;
+    width: 10px; height: 70px; border-radius: 4px;
+    background: var(--dorado-2);
+  }
+  .buzon-bandera::after {
+    content: ""; position: absolute; top: 0; left: 8px;
+    width: 30px; height: 22px; border-radius: 0 4px 4px 0;
+    background: var(--dorado);
+  }
+  .buzon-para {
+    margin: 0; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
+    color: rgba(247, 238, 220, .85);
+  }
+  .buzon-nombre {
+    margin: -10px 0 0;
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: 2.3rem; color: var(--crema);
+  }
+  .btn-entrar {
+    appearance: none; border: 0; cursor: pointer;
+    padding: 14px 26px; border-radius: 999px;
+    background: var(--crema); color: var(--granate);
+    font-weight: 600; letter-spacing: .04em;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, .3); }
+  .btn-entrar:active { transform: translateY(0); }
+  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* ---------- Principal ---------- */
+  #principal {
+    opacity: 0; transform: translateY(14px);
+    background-color: var(--granate);
+    background-image:
+      radial-gradient(rgba(224, 181, 82, .07) 1px, transparent 1.4px),
+      radial-gradient(ellipse at 50% -10%, rgba(110, 22, 34, .8), transparent 65%);
+    background-size: 22px 22px, 100% 100%;
+    background-attachment: fixed;
+    padding: 40px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+  #principal.visible { opacity: 1; transform: none; }
+  .principal-contenido { max-width: 560px; margin: 0 auto; }
+  .cabecera { text-align: center; padding: 0 8px 26px; }
+  .cabecera h1 {
+    margin: 0 0 14px;
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(2.1rem, 11vw, 3.4rem); line-height: 1;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--crema);
+  }
+  .cabecera h1:focus { outline: none; }
+  .cabecera h1 span { color: var(--dorado); }
+  .mensaje-principal {
+    margin: 0 auto 12px; max-width: 34ch;
+    font-size: 1.02rem; line-height: 1.6; color: rgba(247, 238, 220, .92);
+  }
+  .firma { margin: 0; font-family: var(--serif); font-style: italic; color: var(--dorado); font-size: 1.1rem; }
+  .progreso {
+    margin: 18px auto 0; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(247, 238, 220, .7);
+  }
+  .aviso-prueba {
+    display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 999px;
+    font-size: .75rem; background: rgba(224, 181, 82, .15); color: var(--dorado);
+    border: 1px solid rgba(224, 181, 82, .35);
+  }
+
+  /* ---------- Cuadrícula irregular ---------- */
+  .calendario {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 72px;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, .22);
+    box-shadow: inset 0 0 0 1px rgba(224, 181, 82, .15);
+    grid-template-areas:
+      "d7  d7  d13 d2"
+      "d19 d1  d13 d2"
+      "d19 d10 d10 d16"
+      "d5  d24 d24 d16"
+      "d14 d24 d24 d8"
+      "d14 d3  d20 d8"
+      "d11 d11 d20 d21"
+      "d17 d6  d6  d21"
+      "d17 d23 d9  d4"
+      "d12 d23 d18 d18"
+      "d12 d15 d15 d22";
+  }
+  @media (min-width: 700px) {
+    .calendario { grid-auto-rows: 86px; gap: 11px; padding: 14px; }
+    #principal { padding-top: 56px; }
+  }
+
+  .puerta {
+    position: relative; appearance: none; border: 0; padding: 0; margin: 0;
+    background: transparent; cursor: pointer;
+    perspective: 800px; border-radius: 7px;
+    min-width: 0; min-height: 0;
+  }
+  .puerta-fondo {
+    position: absolute; inset: 0; border-radius: 7px;
+    background: radial-gradient(circle at 50% 40%, #2c060c, #160206);
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, .7);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--dorado); font-family: var(--serif);
+  }
+  .puerta-fondo svg { width: 22px; height: 22px; }
+  .puerta-fondo small { font-size: .72rem; opacity: .85; }
+  .puerta-hoja {
+    position: absolute; inset: 0; border-radius: 7px;
+    transform-origin: left center;
+    transform: rotateY(0deg);
+    transition: transform .95s var(--ease), box-shadow .3s ease, filter .3s ease;
+    backface-visibility: hidden;
+    display: flex; padding: 8px 10px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(0, 0, 0, .28);
+    will-change: transform;
+  }
+  .puerta-hoja::after { /* troquelado de papel */
+    content: ""; position: absolute; inset: 4px; border-radius: 4px;
+    border: 1px dashed currentColor; opacity: .3; pointer-events: none;
+  }
+  .numero {
+    font-family: var(--serif); font-weight: 700; line-height: 1;
+    font-size: 1.55rem;
+  }
+  .pos-a { align-items: flex-start; justify-content: flex-start; }
+  .pos-b { align-items: center; justify-content: center; }
+  .pos-c { align-items: flex-end; justify-content: flex-end; }
+  .pos-d { align-items: flex-start; justify-content: flex-end; }
+  .grande .numero { font-size: 2.1rem; }
+
+  .tono-rojo .puerta-hoja { background: linear-gradient(150deg, #cd3a41, var(--rojo-2)); color: var(--crema); }
+  .tono-crema .puerta-hoja { background: linear-gradient(150deg, var(--crema), var(--crema-2)); color: #5c111b; }
+  .tono-granate .puerta-hoja { background: linear-gradient(150deg, #842030, #5a111b); color: var(--crema); }
+
+  .puerta:not(.bloqueada):hover .puerta-hoja { transform: rotateY(-8deg); }
+  .puerta.abierta .puerta-hoja,
+  .puerta.abriendo .puerta-hoja { transform: rotateY(-76deg); box-shadow: 6px 6px 18px rgba(0, 0, 0, .35); }
+  .puerta.abierta:hover .puerta-hoja { transform: rotateY(-70deg); }
+  .puerta.abierta, .puerta.abriendo { z-index: 2; }
+
+  .candado {
+    position: absolute; right: 7px; bottom: 7px;
+    width: 13px; height: 13px; opacity: .55;
+  }
+  .pos-c .candado { bottom: auto; top: 7px; }
+  .bloqueada { cursor: not-allowed; }
+  .bloqueada .puerta-hoja { filter: saturate(.75) brightness(.92); }
+  .disponible .puerta-hoja { animation: latido 3.2s ease-in-out infinite; }
+  @keyframes latido {
+    0%, 100% { box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.28); }
+    50% { box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 0 2px rgba(224,181,82,.55), 0 8px 20px rgba(0,0,0,.3); }
+  }
+  .puerta.abierta .puerta-hoja, .puerta.abriendo .puerta-hoja { animation: none; }
+
+  /* Puerta 24 */
+  .final .puerta-hoja {
+    background: linear-gradient(145deg, #f3d488 0%, var(--dorado) 40%, var(--dorado-2) 100%);
+    color: var(--tinta);
+    flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding-top: 22px;
+  }
+  .final .puerta-hoja::before { /* cinta vertical y horizontal */
+    content: ""; position: absolute; inset: 0; border-radius: 7px; pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 7px), rgba(184, 40, 47, .85) calc(50% - 7px), rgba(184, 40, 47, .85) calc(50% + 7px), transparent calc(50% + 7px)),
+      linear-gradient(0deg, transparent calc(50% - 7px), rgba(184, 40, 47, .85) calc(50% - 7px), rgba(184, 40, 47, .85) calc(50% + 7px), transparent calc(50% + 7px));
+    opacity: .9;
+  }
+  .final .numero, .final .final-etiqueta {
+    position: relative; z-index: 1;
+    background: rgba(247, 238, 220, .92); border-radius: 6px; padding: 2px 8px;
+  }
+  .final .numero { font-size: 2.3rem; }
+  .final-etiqueta {
+    font-family: var(--serif); font-style: italic; font-size: .82rem; color: var(--tinta);
+  }
+  .mono {
+    position: absolute; top: -14px; left: 50%; width: 64px; transform: translateX(-50%);
+    z-index: 2; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35));
+  }
+  .final .puerta-fondo {
+    background: radial-gradient(circle at 50% 45%, #5a3c0e, #1d0f02);
+  }
+  .final.abierta .puerta-hoja, .final.abriendo .puerta-hoja { transform: rotateY(-80deg); }
+  .final.brilla { animation: brillo 1.6s ease-out 2; }
+  @keyframes brillo {
+    0% { box-shadow: 0 0 0 0 rgba(224, 181, 82, .0); }
+    40% { box-shadow: 0 0 34px 8px rgba(224, 181, 82, .65); }
+    100% { box-shadow: 0 0 0 0 rgba(224, 181, 82, 0); }
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-capa {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px;
+    background: rgba(15, 3, 6, .66);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    opacity: 0; transition: opacity .35s ease;
+  }
+  .modal-capa[hidden] { display: none; }
+  .modal-capa.visible { opacity: 1; }
+  @media (min-width: 560px) { .modal-capa { align-items: center; } }
+  .modal {
+    position: relative; width: 100%; max-width: 420px;
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+    padding: 34px 26px 26px; border-radius: 20px;
+    background: var(--crema); color: var(--tinta);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .5);
+    transform: translateY(24px) scale(.98);
+    transition: transform .45s var(--ease);
+    text-align: center;
+  }
+  .modal-capa.visible .modal { transform: none; }
+  .modal-dia {
+    margin: 0; font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; color: var(--rojo);
+  }
+  .modal h2 {
+    margin: 6px 0 16px; font-family: var(--serif); font-weight: 700; font-size: 2rem; color: var(--granate);
+  }
+  .modal-mensaje { margin: 0 0 18px; font-size: 1.06rem; line-height: 1.65; white-space: pre-line; }
+  .modal-imagen {
+    display: block; width: 100%; max-height: 42vh; object-fit: cover;
+    border-radius: 12px; margin: 0 0 18px; background: var(--crema-2);
+  }
+  .modal-enlace {
+    display: inline-block; margin-bottom: 18px; padding: 11px 20px; border-radius: 999px;
+    background: var(--rojo); color: var(--crema); text-decoration: none; font-weight: 600;
+  }
+  .modal-enlace:hover { background: var(--rojo-2); }
+  .modal-firma { margin: 0 0 20px; font-family: var(--serif); font-style: italic; color: var(--rojo-2); }
+  .btn-cerrar {
+    appearance: none; cursor: pointer; border: 1px solid rgba(59, 10, 18, .25);
+    background: transparent; color: var(--granate);
+    padding: 10px 22px; border-radius: 999px; font-weight: 600;
+  }
+  .btn-cerrar:hover { background: rgba(59, 10, 18, .06); }
+  .btn-x {
+    position: absolute; top: 10px; right: 10px; width: 40px; height: 40px;
+    appearance: none; border: 0; border-radius: 50%; cursor: pointer;
+    background: transparent; color: var(--granate); font-size: 1.5rem; line-height: 1;
+  }
+  .btn-x:hover { background: rgba(59, 10, 18, .07); }
+  .modal.final {
+    background: linear-gradient(170deg, #fff8e6, #f6e3b4);
+    box-shadow: 0 0 0 3px var(--dorado), 0 30px 80px rgba(0, 0, 0, .55), 0 0 60px rgba(224, 181, 82, .35);
+  }
+  .modal.final h2 { font-size: 2.3rem; color: var(--dorado-2); }
+  .modal.final .modal-dia { color: var(--dorado-2); }
+  .modal.final .mono-modal { display: block; width: 84px; margin: -6px auto 4px; }
+  .mono-modal { display: none; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 30;
+    max-width: calc(100% - 32px);
+    transform: translate(-50%, 20px); opacity: 0;
+    padding: 12px 18px; border-radius: 12px;
+    background: rgba(15, 46, 34, .96); color: var(--crema);
+    border: 1px solid rgba(224, 181, 82, .4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    font-size: .95rem; text-align: center;
+    transition: opacity .3s ease, transform .3s var(--ease);
+    pointer-events: none;
+  }
+  .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Confeti ---------- */
+  .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; }
+  .confeti i {
+    position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px;
+    animation: caer linear forwards;
+  }
+  @keyframes caer {
+    to { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); opacity: .9; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+    .confeti { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO ============ -->
+<section id="intro" class="pantalla" aria-labelledby="intro-titulo">
+  <div class="intro-contenido">
+    <p class="intro-kicker" id="intro-kicker"></p>
+    <h1 class="intro-titulo" id="intro-titulo"></h1>
+    <div class="buzon">
+      <span class="buzon-bandera" aria-hidden="true"></span>
+      <p class="buzon-para">Para</p>
+      <p class="buzon-nombre" id="buzon-nombre"></p>
+      <button type="button" class="btn-entrar" id="btn-entrar">Abrir para entrar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRINCIPAL ============ -->
+<main id="principal" class="pantalla" hidden>
+  <div class="principal-contenido">
+    <header class="cabecera">
+      <h1 id="titulo-principal" tabindex="-1"></h1>
+      <p class="mensaje-principal" id="mensaje-principal"></p>
+      <p class="firma" id="firma"></p>
+      <p class="progreso" id="progreso" aria-live="polite"></p>
+      <span class="aviso-prueba" id="aviso-prueba" hidden></span>
+    </header>
+    <div class="calendario" id="calendario" role="list" aria-label="Calendario de Adviento, 24 puertas"></div>
+  </div>
+</main>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-capa" id="modal-capa" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje">
+    <button type="button" class="btn-x" id="btn-x" aria-label="Cerrar mensaje">&times;</button>
+    <svg class="mono-modal" viewBox="0 0 100 60" aria-hidden="true"><use href="#svg-mono"/></svg>
+    <p class="modal-dia" id="modal-dia"></p>
+    <h2 id="modal-titulo"></h2>
+    <img class="modal-imagen" id="modal-imagen" alt="" hidden>
+    <p class="modal-mensaje" id="modal-mensaje"></p>
+    <a class="modal-enlace" id="modal-enlace" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir sorpresa</a>
+    <p class="modal-firma" id="modal-firma"></p>
+    <button type="button" class="btn-cerrar" id="btn-cerrar">Cerrar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Íconos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="svg-mono" viewBox="0 0 100 60">
+      <path d="M50 30 C30 4, 4 6, 8 26 C11 40, 34 38, 50 30 Z" fill="#b8282f"/>
+      <path d="M50 30 C70 4, 96 6, 92 26 C89 40, 66 38, 50 30 Z" fill="#b8282f"/>
+      <path d="M50 30 C34 26, 18 20, 16 26 C15 32, 34 34, 50 30 Z" fill="#7d151d" opacity=".6"/>
+      <path d="M50 30 C66 26, 82 20, 84 26 C85 32, 66 34, 50 30 Z" fill="#7d151d" opacity=".6"/>
+      <path d="M46 32 L36 58 L44 54 L48 34 Z" fill="#a3212a"/>
+      <path d="M54 32 L64 58 L56 54 L52 34 Z" fill="#a3212a"/>
+      <ellipse cx="50" cy="30" rx="8" ry="7" fill="#cd3a41"/>
+    </symbol>
+    <symbol id="svg-candado" viewBox="0 0 24 24">
+      <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="4" y="10" width="16" height="12" rx="2.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="svg-corazon" viewBox="0 0 24 24">
+      <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — edita aquí para personalizar el calendario
+   ===================================================================== */
+const CONFIG = {
+  destinatario: "Mayela",
+  remitente: "Rafa",
+  mensajeIntro: "Diciembre ha llegado",
+  tituloIntro: "Rafa te espera dentro",
+  mensajePrincipal: "Este diciembre, cada mañana tienes una sorpresa. 24 días en los que te recuerdo lo mucho que te quiero.",
+  anio: 2026,
+
+  // imagen: ruta o URL de una foto (ej. "fotos/dia3.jpg"), o null.
+  // enlace: URL (canción, video, reserva...), o null.
+  puertas: [
+    { dia: 1,  mensaje: "Empezamos. Hoy solo quiero que sepas que pienso en ti desde que abro los ojos.", imagen: null, enlace: null },
+    { dia: 2,  mensaje: "Tu risa es mi sonido favorito del mundo. Hoy busca un motivo para reírte fuerte.", imagen: null, enlace: null },
+    // TODO: pon aquí un recuerdo real (dónde/cuándo nos conocimos) y, si quieres, una foto en `imagen`.
+    { dia: 3,  mensaje: "¿Te acuerdas del día en que nos conocimos? Yo sí, con todo detalle.", imagen: null, enlace: null },
+    { dia: 4,  mensaje: "Gracias por hacer que lo cotidiano se sienta especial.", imagen: null, enlace: null },
+    // TODO: agrega el enlace a "nuestra canción" en `enlace`.
+    { dia: 5,  mensaje: "Hoy te dejo nuestra canción. Ponla y piensa en mí.", imagen: null, enlace: null },
+    { dia: 6,  mensaje: "Vale por un abrazo largo, de esos sin prisa. Canjeable hoy mismo.", imagen: null, enlace: null },
+    // TODO: sustituye por una foto de los dos en `imagen`.
+    { dia: 7,  mensaje: "Una de mis fotos favoritas de nosotros.", imagen: null, enlace: null },
+    { dia: 8,  mensaje: "Admiro cómo te entregas a todo lo que haces.", imagen: null, enlace: null },
+    { dia: 9,  mensaje: "Vale por un desayuno en la cama preparado por mí.", imagen: null, enlace: null },
+    // TODO: escribe tres cosas concretas que amas de ella.
+    { dia: 10, mensaje: "Tres cosas que amo de ti: tu mirada, tu paciencia y cómo me cuidas.", imagen: null, enlace: null },
+    { dia: 11, mensaje: "Si hoy el día pesa, recuerda que estoy de tu lado. Siempre.", imagen: null, enlace: null },
+    // TODO: pon el lugar real de la cita sorpresa (y un enlace de mapa o reserva si quieres).
+    { dia: 12, mensaje: "Esta noche tenemos una cita. Ponte cómoda, yo me encargo del resto.", imagen: null, enlace: null },
+    { dia: 13, mensaje: "Contigo aprendí que el hogar no es un lugar, es una persona.", imagen: null, enlace: null },
+    { dia: 14, mensaje: "Vale por una noche de película: tú eliges, yo llevo las palomitas.", imagen: null, enlace: null },
+    // TODO: cuenta un recuerdo gracioso que solo ustedes dos entiendan.
+    { dia: 15, mensaje: "Todavía me río cuando me acuerdo de aquella vez…", imagen: null, enlace: null },
+    { dia: 16, mensaje: "Eres mi persona favorita para no hacer nada y para hacerlo todo.", imagen: null, enlace: null },
+    { dia: 17, mensaje: "Hoy cierra los ojos un minuto y respira. Te mereces un respiro.", imagen: null, enlace: null },
+    // TODO: agrega una foto de un viaje o lugar especial en `imagen`.
+    { dia: 18, mensaje: "Un lugar al que quiero volver contigo.", imagen: null, enlace: null },
+    { dia: 19, mensaje: "Vale por un masaje de pies sin quejarme ni una vez.", imagen: null, enlace: null },
+    { dia: 20, mensaje: "Gracias por elegirme cada día, incluso los días difíciles.", imagen: null, enlace: null },
+    // TODO: escribe un plan o sueño concreto que quieran cumplir el próximo año.
+    { dia: 21, mensaje: "Un sueño para el próximo año que quiero cumplir contigo.", imagen: null, enlace: null },
+    { dia: 22, mensaje: "Ya casi llega la Navidad, y mi mejor regalo ya lo tengo: tú.", imagen: null, enlace: null },
+    { dia: 23, mensaje: "Mañana es el gran final. Prepárate…", imagen: null, enlace: null },
+    // TODO: escribe tu mensaje final (carta larga) y agrega foto o enlace si quieres.
+    { dia: 24, mensaje: "Feliz Nochebuena, mi amor. Gracias por este año, por cada día y por todo lo que somos. Te quiero hoy, mañana y siempre.", imagen: null, enlace: null, clase: "final" }
+  ]
+};
+
+/* =====================================================================
+   Diseño del calendario (no hace falta tocarlo)
+   ===================================================================== */
+// Tono de cada puerta (índice = día - 1) y posición del número.
+const TONOS = ["crema","rojo","granate","crema","rojo","granate","rojo","crema","granate","crema","granate","rojo",
+               "crema","rojo","granate","crema","granate","rojo","crema","granate","rojo","crema","granate","final"];
+const POSICIONES = ["a","b","c","d","b","a","b","c","a","b","d","c","b","a","c","d","b","a","c","b","a","d","c","b"];
+const GRANDES = [2, 7, 10, 11, 12, 13, 14, 16, 18, 19, 20, 21, 23];
+
+const MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
+const CLAVE_ALMACEN = "adviento-" + CONFIG.anio + "-" + CONFIG.destinatario.toLowerCase();
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Almacenamiento seguro ---------- */
+function leerAbiertas() {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE_ALMACEN);
+    const lista = crudo ? JSON.parse(crudo) : [];
+    return new Set(Array.isArray(lista) ? lista.filter(n => Number.isInteger(n)) : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+function guardarAbiertas(conjunto) {
+  try {
+    window.localStorage.setItem(CLAVE_ALMACEN, JSON.stringify([...conjunto].sort((a, b) => a - b)));
+  } catch (e) { /* localStorage no disponible: se ignora */ }
+}
+
+/* ---------- Fecha (real o de prueba con ?fecha=AAAA-MM-DD) ---------- */
+function obtenerFechaActual() {
+  let param = null;
+  try { param = new URLSearchParams(window.location.search).get("fecha"); } catch (e) {}
+  if (param) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(param.trim());
+    if (m) {
+      const f = new Date(+m[1], +m[2] - 1, +m[3]);
+      if (f.getFullYear() === +m[1] && f.getMonth() === +m[2] - 1 && f.getDate() === +m[3]) {
+        return { fecha: f, prueba: true };
+      }
+    }
+  }
+  const hoy = new Date();
+  return { fecha: new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()), prueba: false };
+}
+const { fecha: HOY, prueba: MODO_PRUEBA } = obtenerFechaActual();
+
+function estaDesbloqueada(dia) {
+  return HOY >= new Date(CONFIG.anio, 11, dia);
+}
+
+/* ---------- Utilidades ---------- */
+const $ = id => document.getElementById(id);
+function svgUso(id, clase) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", id === "svg-mono" ? "0 0 100 60" : "0 0 24 24");
+  if (clase) svg.setAttribute("class", clase);
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#" + id);
+  svg.appendChild(use);
+  return svg;
+}
+function textoBloqueo(dia) { return "Esta puerta se abre el " + dia + " de diciembre"; }
+
+let temporizadorToast = null;
+function mostrarToast(texto) {
+  const t = $("toast");
+  t.textContent = texto;
+  t.classList.add("visible");
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => t.classList.remove("visible"), 2600);
+}
+
+/* ---------- Textos de la página ---------- */
+function pintarTextos() {
+  document.title = "Calendario de Adviento para " + CONFIG.destinatario;
+  $("intro-kicker").textContent = CONFIG.mensajeIntro;
+  $("intro-titulo").textContent = CONFIG.tituloIntro;
+  $("buzon-nombre").textContent = CONFIG.destinatario;
+  $("btn-entrar").setAttribute("aria-label", "Abrir el buzón para entrar al calendario de " + CONFIG.destinatario);
+
+  const h1 = $("titulo-principal");
+  h1.textContent = "Para ";
+  const nombre = document.createElement("span");
+  nombre.textContent = CONFIG.destinatario;
+  h1.appendChild(nombre);
+  $("mensaje-principal").textContent = CONFIG.mensajePrincipal;
+  $("firma").textContent = "Con cariño, " + CONFIG.remitente;
+
+  if (MODO_PRUEBA) {
+    const aviso = $("aviso-prueba");
+    aviso.textContent = "Fecha de prueba: " + HOY.getDate() + " de " + MESES[HOY.getMonth()] + " de " + HOY.getFullYear();
+    aviso.hidden = false;
+  }
+}
+
+/* ---------- Calendario ---------- */
+const abiertas = leerAbiertas();
+const puertasDOM = {};
+
+function actualizarProgreso() {
+  $("progreso").textContent = abiertas.size + " de 24 puertas abiertas";
+}
+
+function etiquetaPuerta(p) {
+  const nombre = p.dia === 24 ? "Puerta del día 24, el gran final" : "Puerta del día " + p.dia;
+  if (!estaDesbloqueada(p.dia)) return nombre + ", bloqueada. " + textoBloqueo(p.dia);
+  if (abiertas.has(p.dia)) return nombre + ", ya abierta. Ver el mensaje otra vez";
+  return "Abrir " + nombre.charAt(0).toLowerCase() + nombre.slice(1);
+}
+
+function construirCalendario() {
+  const cont = $("calendario");
+  cont.textContent = "";
+  CONFIG.puertas.slice().sort((a, b) => a.dia - b.dia).forEach(p => {
+    const esFinal = p.dia === 24 || p.clase === "final";
+    const celda = document.createElement("div");
+    celda.setAttribute("role", "listitem");
+    celda.style.gridArea = "d" + p.dia;
+    celda.style.display = "grid";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "puerta " + (esFinal ? "final" : "tono-" + TONOS[p.dia - 1]);
+    if (GRANDES.includes(p.dia)) btn.classList.add("grande");
+    btn.dataset.dia = p.dia;
+
+    const fondo = document.createElement("span");
+    fondo.className = "puerta-fondo";
+    fondo.setAttribute("aria-hidden", "true");
+    fondo.appendChild(svgUso("svg-corazon"));
+    const peq = document.createElement("small");
+    peq.textContent = "Día " + p.dia;
+    fondo.appendChild(peq);
+
+    const hoja = document.createElement("span");
+    hoja.className = "puerta-hoja " + (esFinal ? "" : "pos-" + POSICIONES[p.dia - 1]);
+    hoja.setAttribute("aria-hidden", "true");
+    const num = document.createElement("span");
+    num.className = "numero";
+    num.textContent = p.dia;
+    hoja.appendChild(num);
+    if (esFinal) {
+      hoja.appendChild(svgUso("svg-mono", "mono"));
+      const et = document.createElement("span");
+      et.className = "final-etiqueta";
+      et.textContent = "El gran final";
+      hoja.appendChild(et);
+    }
+
+    btn.appendChild(fondo);
+    btn.appendChild(hoja);
+    btn.addEventListener("click", () => alTocarPuerta(p, btn));
+    celda.appendChild(btn);
+    cont.appendChild(celda);
+    puertasDOM[p.dia] = btn;
+    actualizarEstadoPuerta(p);
+  });
+  actualizarProgreso();
+}
+
+function actualizarEstadoPuerta(p) {
+  const btn = puertasDOM[p.dia];
+  const desbloqueada = estaDesbloqueada(p.dia);
+  btn.classList.toggle("bloqueada", !desbloqueada);
+  btn.classList.toggle("abierta", desbloqueada && abiertas.has(p.dia));
+  btn.classList.toggle("disponible", desbloqueada && !abiertas.has(p.dia));
+  btn.setAttribute("aria-disabled", desbloqueada ? "false" : "true");
+  btn.setAttribute("aria-label", etiquetaPuerta(p));
+  btn.title = desbloqueada ? "" : textoBloqueo(p.dia);
+
+  const hoja = btn.querySelector(".puerta-hoja");
+  let candado = hoja.querySelector(".candado");
+  if (!desbloqueada && !candado) hoja.appendChild(svgUso("svg-candado", "candado"));
+  if (desbloqueada && candado) candado.remove();
+}
+
+function alTocarPuerta(p, btn) {
+  if (!estaDesbloqueada(p.dia)) {
+    mostrarToast(textoBloqueo(p.dia));
+    return;
+  }
+  if (abiertas.has(p.dia)) {
+    abrirModal(p, btn);
+    return;
+  }
+  // Primera apertura: animación de la puerta y luego el mensaje.
+  abiertas.add(p.dia);
+  guardarAbiertas(abiertas);
+  btn.classList.remove("disponible");
+  btn.classList.add("abriendo");
+  const esFinal = p.dia === 24 || p.clase === "final";
+  if (esFinal) btn.classList.add("brilla");
+  const espera = reduceMotion ? 0 : (esFinal ? 1100 : 750);
+  setTimeout(() => {
+    btn.classList.remove("abriendo");
+    actualizarEstadoPuerta(p);
+    actualizarProgreso();
+    abrirModal(p, btn);
+    if (esFinal) lanzarConfeti();
+  }, espera);
+}
+
+/* ---------- Modal accesible ---------- */
+let ultimoFoco = null;
+function abrirModal(p, origen) {
+  const esFinal = p.dia === 24 || p.clase === "final";
+  ultimoFoco = origen || document.activeElement;
+  const modal = $("modal");
+  modal.classList.toggle("final", esFinal);
+  $("modal-dia").textContent = "Día " + p.dia + " de diciembre";
+  $("modal-titulo").textContent = esFinal ? "El gran final" : "Para ti, " + CONFIG.destinatario;
+  $("modal-mensaje").textContent = p.mensaje || "";
+  $("modal-firma").textContent = "— " + CONFIG.remitente;
+
+  const img = $("modal-imagen");
+  if (p.imagen) {
+    img.src = p.imagen;
+    img.alt = "Sorpresa del día " + p.dia;
+    img.hidden = false;
+    img.onerror = () => { img.hidden = true; };
+  } else {
+    img.hidden = true;
+    img.removeAttribute("src");
+  }
+  const enlace = $("modal-enlace");
+  if (p.enlace) {
+    enlace.href = p.enlace;
+    enlace.hidden = false;
+  } else {
+    enlace.hidden = true;
+  }
+
+  const capa = $("modal-capa");
+  capa.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("principal").setAttribute("aria-hidden", "true");
+  requestAnimationFrame(() => {
+    capa.classList.add("visible");
+    $("btn-cerrar").focus();
+  });
+}
+function cerrarModal() {
+  const capa = $("modal-capa");
+  if (capa.hidden) return;
+  capa.classList.remove("visible");
+  document.body.style.overflow = "";
+  $("principal").removeAttribute("aria-hidden");
+  setTimeout(() => { capa.hidden = true; }, reduceMotion ? 0 : 350);
+  if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+}
+function enfocables() {
+  return [...$("modal").querySelectorAll("button, a[href]")].filter(el => !el.hidden && el.offsetParent !== null);
+}
+document.addEventListener("keydown", e => {
+  if ($("modal-capa").hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); cerrarModal(); return; }
+  if (e.key === "Tab") {
+    const lista = enfocables();
+    if (!lista.length) return;
+    const primero = lista[0], ultimo = lista[lista.length - 1];
+    if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+  }
+});
+$("btn-cerrar").addEventListener("click", cerrarModal);
+$("btn-x").addEventListener("click", cerrarModal);
+$("modal-capa").addEventListener("click", e => { if (e.target === e.currentTarget) cerrarModal(); });
+
+/* ---------- Confeti para el gran final ---------- */
+function lanzarConfeti() {
+  if (reduceMotion) return;
+  const capa = document.createElement("div");
+  capa.className = "confeti";
+  capa.setAttribute("aria-hidden", "true");
+  const colores = ["#e0b552", "#f3d488", "#b8282f", "#f7eedc", "#174433"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("i");
+    c.style.left = Math.random() * 100 + "%";
+    c.style.background = colores[i % colores.length];
+    c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    c.style.animationDuration = (2.4 + Math.random() * 2) + "s";
+    c.style.animationDelay = (Math.random() * .6) + "s";
+    if (i % 3 === 0) { c.style.width = "10px"; c.style.height = "10px"; c.style.borderRadius = "50%"; }
+    capa.appendChild(c);
+  }
+  document.body.appendChild(capa);
+  setTimeout(() => capa.remove(), 5200);
+}
+
+/* ---------- Transición intro → principal ---------- */
+function entrar() {
+  const intro = $("intro");
+  const principal = $("principal");
+  intro.classList.add("saliendo");
+  setTimeout(() => {
+    intro.hidden = true;
+    principal.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      principal.classList.add("visible");
+      $("titulo-principal").focus({ preventScroll: true });
+    }));
+  }, reduceMotion ? 0 : 650);
+}
+$("btn-entrar").addEventListener("click", entrar);
+
+/* ---------- Inicio ---------- */
+pintarTextos();
+construirCalendario();
+</script>
+</body>
+</html>
