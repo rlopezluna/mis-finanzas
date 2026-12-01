@@ -544,6 +544,11 @@ function guardarAbiertas(conjunto) {
 function obtenerFechaActual() {
   let param = null;
   try { param = new URLSearchParams(window.location.search).get("fecha"); } catch (e) {}
+  // Alternativa con hash (#fecha-2026-12-05), útil donde no se permiten parámetros en la URL.
+  if (!param) {
+    const h = /^#fecha-(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash || "");
+    if (h) param = h[1];
+  }
   if (param) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(param.trim());
     if (m) {
