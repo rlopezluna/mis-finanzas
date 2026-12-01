@@ -23,7 +23,11 @@
     --tinta: #2a070d;
     --serif: "Playfair Display", Georgia, "Times New Roman", serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --ease: cubic-bezier(.3, .7, .2, 1);
+    /* Curvas de movimiento (skills animate / improve-animations) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease: var(--ease-out);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -48,7 +52,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     width: 100%;
-    transition: opacity .7s var(--ease), transform .7s var(--ease);
+    transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
   }
   .pantalla[hidden] { display: none; }
 
@@ -91,7 +95,6 @@
       inset 0 -10px 24px rgba(0, 0, 0, .18),
       0 24px 50px rgba(0, 0, 0, .45);
     display: flex; flex-direction: column; align-items: center; gap: 18px;
-    animation: flotar 6s ease-in-out infinite;
   }
   .buzon::before { /* ranura del buzón */
     content: ""; position: absolute; top: 34px; left: 50%;
@@ -110,7 +113,7 @@
     background: var(--dorado);
   }
   .buzon-para {
-    margin: 0; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
+    margin: 0; font-family: var(--serif); font-style: italic; font-size: 1rem;
     color: rgba(247, 238, 220, .85);
   }
   .buzon-nombre {
@@ -124,11 +127,25 @@
     background: var(--crema); color: var(--granate);
     font-weight: 600; letter-spacing: .04em;
     box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    transition: transform .16s var(--ease-out), box-shadow .2s var(--ease-out);
   }
-  .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, .3); }
-  .btn-entrar:active { transform: translateY(0); }
-  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-entrar:hover { box-shadow: 0 10px 22px rgba(0, 0, 0, .3); }
+  }
+  .btn-entrar:active, .btn-cerrar:active, .modal-enlace:active { transform: scale(.97); }
+  .btn-cerrar, .modal-enlace { transition: transform .16s var(--ease-out), background-color .2s var(--ease-out); }
+  /* Entrada de la intro: un solo momento, pasos de ~120 ms */
+  .intro-contenido > * { animation: subir .6s var(--ease-out) both; }
+  .intro-contenido > .intro-kicker { animation-delay: .1s; }
+  .intro-contenido > .intro-titulo { animation-delay: .22s; }
+  .intro-contenido > .buzon { animation: subir-buzon .7s var(--ease-out) .36s both; }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes subir-buzon { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+  /* Al tocar: la bandera baja y la ranura se ilumina */
+  .buzon-bandera { transform-origin: 50% 100%; transition: transform .45s var(--ease-drawer); }
+  .buzon::before { transition: background-color .3s var(--ease-out), box-shadow .3s var(--ease-out); }
+  #intro.entrando .buzon-bandera { transform: rotate(-90deg); }
+  #intro.entrando .buzon::before { background: var(--dorado); box-shadow: 0 0 18px rgba(224, 181, 82, .8); }
 
   /* ---------- Principal ---------- */
   #principal {
@@ -141,7 +158,10 @@
     background-attachment: fixed;
     padding: 40px 16px calc(40px + env(safe-area-inset-bottom));
   }
-  #principal.visible { opacity: 1; transform: none; }
+  #principal { transform: none; }
+  #principal.visible { opacity: 1; }
+  .cabecera { opacity: 0; transform: translateY(16px); }
+  #principal.visible .cabecera { opacity: 1; transform: none; transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
   .principal-contenido { max-width: 560px; margin: 0 auto; }
   .cabecera { text-align: center; padding: 0 8px 26px; }
   .cabecera h1 {
@@ -152,15 +172,14 @@
     color: var(--crema);
   }
   .cabecera h1:focus { outline: none; }
-  .cabecera h1 span { color: var(--dorado); }
   .mensaje-principal {
     margin: 0 auto 12px; max-width: 34ch;
     font-size: 1.02rem; line-height: 1.6; color: rgba(247, 238, 220, .92);
   }
   .firma { margin: 0; font-family: var(--serif); font-style: italic; color: var(--dorado); font-size: 1.1rem; }
   .progreso {
-    margin: 18px auto 0; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase;
-    color: rgba(247, 238, 220, .7);
+    margin: 18px auto 0; font-size: .9rem;
+    color: rgba(247, 238, 220, .75);
   }
   .aviso-prueba {
     display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 999px;
@@ -199,7 +218,7 @@
   .puerta {
     position: relative; appearance: none; border: 0; padding: 0; margin: 0;
     background: transparent; cursor: pointer;
-    perspective: 800px; border-radius: 7px;
+    perspective: 1300px; border-radius: 7px;
     min-width: 0; min-height: 0;
   }
   .puerta-fondo {
@@ -215,7 +234,7 @@
     position: absolute; inset: 0; border-radius: 7px;
     transform-origin: left center;
     transform: rotateY(0deg);
-    transition: transform .95s var(--ease), box-shadow .3s ease, filter .3s ease;
+    transition: transform .2s var(--ease-out), box-shadow .3s var(--ease-out), filter .3s var(--ease-out);
     backface-visibility: hidden;
     display: flex; padding: 8px 10px;
     box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(0, 0, 0, .28);
@@ -239,10 +258,49 @@
   .tono-crema .puerta-hoja { background: linear-gradient(150deg, var(--crema), var(--crema-2)); color: #5c111b; }
   .tono-granate .puerta-hoja { background: linear-gradient(150deg, #842030, #5a111b); color: var(--crema); }
 
-  .puerta:not(.bloqueada):hover .puerta-hoja { transform: rotateY(-8deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .puerta:not(.bloqueada):not(.abierta):hover .puerta-hoja { transform: rotateY(-9deg); }
+    .puerta.abierta:hover .puerta-hoja { transform: rotateY(-58deg); }
+  }
+  .puerta:not(.bloqueada):active .puerta-hoja { transform: rotateY(-4deg) scale(.98); }
+  /* Apertura: giro deliberado con la curva de cajón */
+  .puerta.abriendo .puerta-hoja { transition: transform .7s var(--ease-drawer), box-shadow .7s var(--ease-drawer); }
   .puerta.abierta .puerta-hoja,
-  .puerta.abriendo .puerta-hoja { transform: rotateY(-76deg); box-shadow: 6px 6px 18px rgba(0, 0, 0, .35); }
-  .puerta.abierta:hover .puerta-hoja { transform: rotateY(-70deg); }
+  .puerta.abriendo .puerta-hoja {
+    transform: rotateY(-64deg);
+    box-shadow: 8px 4px 16px rgba(0, 0, 0, .4);
+  }
+  /* sombra de pliegue para que se lea como una solapa de cartón */
+  .puerta-hoja .pliegue {
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .28));
+    opacity: 0; transition: opacity .7s var(--ease-drawer);
+  }
+  .puerta.abierta .pliegue, .puerta.abriendo .pliegue { opacity: 1; }
+  /* Ilustración continua impresa a través de todas las puertas */
+  .puerta-hoja::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: currentColor; opacity: .2;
+    -webkit-mask-image: var(--dibujo); mask-image: var(--dibujo);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-size: var(--mw) var(--mh); mask-size: var(--mw) var(--mh);
+    -webkit-mask-position: var(--mx, 0) var(--my, 0); mask-position: var(--mx, 0) var(--my, 0);
+  }
+  .tono-crema .puerta-hoja::before { opacity: .17; }
+  .numero, .final-etiqueta { position: relative; }
+  /* Llegada de las puertas en ola diagonal (delays calculados en JS) */
+  .puerta { opacity: 0; transform: translateY(10px) scale(.97); }
+  .calendario.llego .puerta {
+    opacity: 1; transform: none;
+    transition: opacity .5s var(--ease-out) var(--retraso, 0s), transform .6s var(--ease-out) var(--retraso, 0s);
+  }
+  /* Candado: sacudida corta al tocar una puerta cerrada */
+  .candado.sacude { animation: sacudir .32s var(--ease-out); }
+  @keyframes sacudir {
+    20% { transform: translateX(-3px) rotate(-8deg); }
+    45% { transform: translateX(3px) rotate(6deg); }
+    70% { transform: translateX(-1.5px) rotate(-3deg); }
+  }
   .puerta.abierta, .puerta.abriendo { z-index: 2; }
 
   .candado {
@@ -252,7 +310,7 @@
   .pos-c .candado { bottom: auto; top: 7px; }
   .bloqueada { cursor: not-allowed; }
   .bloqueada .puerta-hoja { filter: saturate(.75) brightness(.92); }
-  .disponible .puerta-hoja { animation: latido 3.2s ease-in-out infinite; }
+  .puerta.hoy .puerta-hoja { animation: latido 2.8s var(--ease-in-out) infinite; }
   @keyframes latido {
     0%, 100% { box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.28); }
     50% { box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 0 2px rgba(224,181,82,.55), 0 8px 20px rgba(0,0,0,.3); }
@@ -288,7 +346,8 @@
   .final .puerta-fondo {
     background: radial-gradient(circle at 50% 45%, #5a3c0e, #1d0f02);
   }
-  .final.abierta .puerta-hoja, .final.abriendo .puerta-hoja { transform: rotateY(-80deg); }
+  .final { perspective: 2200px; }
+  .final.abierta .puerta-hoja, .final.abriendo .puerta-hoja { transform: rotateY(-70deg); }
   .final.brilla { animation: brillo 1.6s ease-out 2; }
   @keyframes brillo {
     0% { box-shadow: 0 0 0 0 rgba(224, 181, 82, .0); }
@@ -303,10 +362,10 @@
     padding: 16px;
     background: rgba(15, 3, 6, .66);
     backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    opacity: 0; transition: opacity .35s ease;
+    opacity: 0; transition: opacity .2s var(--ease-out);
   }
   .modal-capa[hidden] { display: none; }
-  .modal-capa.visible { opacity: 1; }
+  .modal-capa.visible { opacity: 1; transition-duration: .3s; }
   @media (min-width: 560px) { .modal-capa { align-items: center; } }
   .modal {
     position: relative; width: 100%; max-width: 420px;
@@ -314,13 +373,14 @@
     padding: 34px 26px 26px; border-radius: 20px;
     background: var(--crema); color: var(--tinta);
     box-shadow: 0 30px 70px rgba(0, 0, 0, .5);
-    transform: translateY(24px) scale(.98);
-    transition: transform .45s var(--ease);
+    transform: translateY(40px);
+    transition: transform .2s var(--ease-out);
     text-align: center;
   }
-  .modal-capa.visible .modal { transform: none; }
+  .modal-capa.visible .modal { transform: none; transition: transform .42s var(--ease-drawer); }
+  @media (min-width: 560px) { .modal { transform: translateY(12px) scale(.96); } }
   .modal-dia {
-    margin: 0; font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; color: var(--rojo);
+    margin: 0; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--rojo);
   }
   .modal h2 {
     margin: 6px 0 16px; font-family: var(--serif); font-weight: 700; font-size: 2rem; color: var(--granate);
@@ -367,7 +427,7 @@
     border: 1px solid rgba(224, 181, 82, .4);
     box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
     font-size: .95rem; text-align: center;
-    transition: opacity .3s ease, transform .3s var(--ease);
+    transition: opacity .4s ease, transform .4s ease;
     pointer-events: none;
   }
   .toast.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -382,11 +442,17 @@
     to { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); opacity: .9; }
   }
 
+  /* Movimiento reducido: se conservan los fundidos, sin desplazamientos ni giros */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-      transition-duration: .01ms !important;
-    }
+    .intro-contenido > *, .intro-contenido > .buzon { animation-name: aparecer; }
+    @keyframes aparecer { from { opacity: 0; } }
+    .puerta, .cabecera, #intro.saliendo, .modal, .modal-capa.visible .modal { transform: none !important; }
+    .calendario.llego .puerta { transition: opacity .3s linear; transition-delay: 0s; }
+    .puerta-hoja, .puerta.abriendo .puerta-hoja { transition: none; }
+    .puerta.abierta .puerta-hoja, .puerta.abriendo .puerta-hoja { transform: none; opacity: .18; }
+    .puerta.hoy .puerta-hoja, .candado.sacude, .final.brilla { animation: none; }
+    .buzon-bandera { transition: none; }
+    .toast { transition: opacity .3s linear; transform: translate(-50%, 0); }
     .confeti { display: none; }
   }
 </style>
@@ -599,11 +665,7 @@ function pintarTextos() {
   $("buzon-nombre").textContent = CONFIG.destinatario;
   $("btn-entrar").setAttribute("aria-label", "Abrir el buzón para entrar al calendario de " + CONFIG.destinatario);
 
-  const h1 = $("titulo-principal");
-  h1.textContent = "Para ";
-  const nombre = document.createElement("span");
-  nombre.textContent = CONFIG.destinatario;
-  h1.appendChild(nombre);
+  $("titulo-principal").textContent = "Para " + CONFIG.destinatario;
   $("mensaje-principal").textContent = CONFIG.mensajePrincipal;
   $("firma").textContent = "Con cariño, " + CONFIG.remitente;
 
@@ -619,7 +681,10 @@ const abiertas = leerAbiertas();
 const puertasDOM = {};
 
 function actualizarProgreso() {
-  $("progreso").textContent = abiertas.size + " de 24 puertas abiertas";
+  const n = abiertas.size;
+  $("progreso").textContent = n === 0 ? "Aún no has abierto ninguna puerta"
+    : n === 24 ? "Abriste las 24 puertas"
+    : "Llevas " + n + " de 24 puertas abiertas";
 }
 
 function etiquetaPuerta(p) {
@@ -668,6 +733,9 @@ function construirCalendario() {
       hoja.appendChild(et);
     }
 
+    const pliegue = document.createElement("span");
+    pliegue.className = "pliegue";
+    hoja.appendChild(pliegue);
     btn.appendChild(fondo);
     btn.appendChild(hoja);
     btn.addEventListener("click", () => alTocarPuerta(p, btn));
@@ -677,6 +745,98 @@ function construirCalendario() {
     actualizarEstadoPuerta(p);
   });
   actualizarProgreso();
+  marcarHoy();
+  colocarDibujo();
+  if (window.ResizeObserver) new ResizeObserver(colocarDibujo).observe(cont);
+  else window.addEventListener("resize", colocarDibujo);
+}
+
+/* Solo la puerta de hoy (si sigue cerrada) recibe un brillo suave */
+function marcarHoy() {
+  const esDiciembre = HOY.getFullYear() === CONFIG.anio && HOY.getMonth() === 11;
+  Object.values(puertasDOM).forEach(b => b.classList.remove("hoy"));
+  if (!esDiciembre) return;
+  const b = puertasDOM[HOY.getDate()];
+  if (b && !abiertas.has(HOY.getDate())) b.classList.add("hoy");
+}
+
+/* ---------- Ilustración continua (luna, estrellas, nieve, guirnaldas y pinos) ---------- */
+function azar(semilla) {
+  let a = semilla >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function dibujoSVG(W, H) {
+  const r = azar(2412), f = v => v.toFixed(1);
+  let d = "";
+  // luna creciente
+  const mx = W * .8, my = H * .055, mr = Math.min(W, H) * .085;
+  d += `<path d="M${f(mx)} ${f(my - mr)}A${f(mr)} ${f(mr)} 0 1 0 ${f(mx)} ${f(my + mr)}A${f(mr * .78)} ${f(mr)} 0 1 1 ${f(mx)} ${f(my - mr)}Z"/>`;
+  // estrellas de cuatro puntas
+  for (let i = 0; i < 30; i++) {
+    const x = r() * W, y = r() * H * .8, t = 3 + r() * 6, k = t * .28;
+    d += `<path d="M${f(x)} ${f(y - t)}L${f(x + k)} ${f(y - k)}L${f(x + t)} ${f(y)}L${f(x + k)} ${f(y + k)}L${f(x)} ${f(y + t)}L${f(x - k)} ${f(y + k)}L${f(x - t)} ${f(y)}L${f(x - k)} ${f(y - k)}Z"/>`;
+  }
+  // nieve
+  for (let i = 0; i < 110; i++) d += `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${f(.9 + r() * 1.6)}"/>`;
+  // guirnaldas con esferas
+  [.3, .58].forEach((h, gi) => {
+    const y0 = H * h, caida = H * .045, tramos = 3;
+    let camino = `M0 ${f(y0)}`;
+    for (let j = 0; j < tramos; j++) {
+      const x0 = W * j / tramos, x1 = W * (j + 1) / tramos;
+      camino += `Q${f((x0 + x1) / 2)} ${f(y0 + caida * 2)} ${f(x1)} ${f(y0)}`;
+      const cx = (x0 + x1) / 2, cy = y0 + caida + 9;
+      d += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${gi ? 6 : 7}"/><rect x="${f(cx - 2.5)}" y="${f(cy - 10)}" width="5" height="4" rx="1"/>`;
+    }
+    d += `<path d="${camino}" fill="none" stroke="#000" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+  });
+  // fila de pinos al pie
+  let x = -10;
+  while (x < W) {
+    const ancho = 34 + r() * 30, alto = ancho * (1.5 + r() * .7), base = H + 4;
+    for (let n = 0; n < 3; n++) {
+      const y = base - alto * n * .3, w = ancho * (1 - n * .25) / 2;
+      d += `<path d="M${f(x + ancho / 2)} ${f(y - alto * .55)}L${f(x + ancho / 2 + w)} ${f(y)}L${f(x + ancho / 2 - w)} ${f(y)}Z"/>`;
+    }
+    x += ancho * (.65 + r() * .35);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}">${d}</svg>`;
+}
+let medidaDibujo = "";
+function colocarDibujo() {
+  const cont = $("calendario");
+  const caja = cont.getBoundingClientRect();
+  if (!caja.width) return;
+  const W = Math.round(caja.width), H = Math.round(caja.height);
+  if (medidaDibujo !== W + "x" + H) {
+    medidaDibujo = W + "x" + H;
+    cont.style.setProperty("--dibujo", `url("data:image/svg+xml;utf8,${encodeURIComponent(dibujoSVG(W, H))}")`);
+    cont.style.setProperty("--mw", W + "px");
+    cont.style.setProperty("--mh", H + "px");
+  }
+  Object.values(puertasDOM).forEach(b => {
+    const c = b.parentElement.getBoundingClientRect(); // la celda no se transforma
+    const hoja = b.querySelector(".puerta-hoja");
+    hoja.style.setProperty("--mx", f0(caja.left - c.left) + "px");
+    hoja.style.setProperty("--my", f0(caja.top - c.top) + "px");
+  });
+  function f0(v) { return Math.round(v * 10) / 10; }
+}
+
+/* ---------- Llegada en ola diagonal: retrasos que se acortan ---------- */
+function prepararOla() {
+  const cont = $("calendario");
+  const caja = cont.getBoundingClientRect();
+  const datos = Object.values(puertasDOM).map(b => {
+    const c = b.parentElement.getBoundingClientRect();
+    return { b, d: (c.left - caja.left) / caja.width + (c.top - caja.top) / caja.height * 1.6 };
+  });
+  const max = Math.max(...datos.map(x => x.d)) || 1;
+  datos.forEach(({ b, d }) => {
+    const t = d / max;
+    const retraso = .12 + .58 * (1 - Math.pow(1 - t, 2)); // ease-out sobre los retrasos
+    b.style.setProperty("--retraso", retraso.toFixed(3) + "s");
+  });
 }
 
 function actualizarEstadoPuerta(p) {
@@ -698,6 +858,12 @@ function actualizarEstadoPuerta(p) {
 function alTocarPuerta(p, btn) {
   if (!estaDesbloqueada(p.dia)) {
     mostrarToast(textoBloqueo(p.dia));
+    const candado = btn.querySelector(".candado");
+    if (candado) {
+      candado.classList.remove("sacude");
+      void candado.getBoundingClientRect();
+      candado.classList.add("sacude");
+    }
     return;
   }
   if (abiertas.has(p.dia)) {
@@ -707,11 +873,11 @@ function alTocarPuerta(p, btn) {
   // Primera apertura: animación de la puerta y luego el mensaje.
   abiertas.add(p.dia);
   guardarAbiertas(abiertas);
-  btn.classList.remove("disponible");
+  btn.classList.remove("disponible", "hoy");
   btn.classList.add("abriendo");
   const esFinal = p.dia === 24 || p.clase === "final";
   if (esFinal) btn.classList.add("brilla");
-  const espera = reduceMotion ? 0 : (esFinal ? 1100 : 750);
+  const espera = reduceMotion ? 0 : (esFinal ? 1000 : 650);
   setTimeout(() => {
     btn.classList.remove("abriendo");
     actualizarEstadoPuerta(p);
@@ -728,7 +894,7 @@ function abrirModal(p, origen) {
   ultimoFoco = origen || document.activeElement;
   const modal = $("modal");
   modal.classList.toggle("final", esFinal);
-  $("modal-dia").textContent = "Día " + p.dia + " de diciembre";
+  $("modal-dia").textContent = p.dia + " de diciembre";
   $("modal-titulo").textContent = esFinal ? "El gran final" : "Para ti, " + CONFIG.destinatario;
   $("modal-mensaje").textContent = p.mensaje || "";
   $("modal-firma").textContent = "— " + CONFIG.remitente;
@@ -766,7 +932,7 @@ function cerrarModal() {
   capa.classList.remove("visible");
   document.body.style.overflow = "";
   $("principal").removeAttribute("aria-hidden");
-  setTimeout(() => { capa.hidden = true; }, reduceMotion ? 0 : 350);
+  setTimeout(() => { capa.hidden = true; }, 220);
   if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
 }
 function enfocables() {
@@ -813,15 +979,22 @@ function lanzarConfeti() {
 function entrar() {
   const intro = $("intro");
   const principal = $("principal");
-  intro.classList.add("saliendo");
+  if (intro.classList.contains("entrando")) return;
+  $("btn-entrar").disabled = true;
+  // 1) la bandera del buzón baja  2) la intro se desvanece  3) llega el calendario
+  intro.classList.add("entrando");
+  setTimeout(() => intro.classList.add("saliendo"), reduceMotion ? 0 : 380);
   setTimeout(() => {
     intro.hidden = true;
     principal.hidden = false;
+    colocarDibujo();
+    prepararOla();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       principal.classList.add("visible");
+      $("calendario").classList.add("llego");
       $("titulo-principal").focus({ preventScroll: true });
     }));
-  }, reduceMotion ? 0 : 650);
+  }, reduceMotion ? 200 : 820);
 }
 $("btn-entrar").addEventListener("click", entrar);
 
